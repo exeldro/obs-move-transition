@@ -4,7 +4,7 @@ on:
 jobs:
   clang-format:
     if: false
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v4
         with:
@@ -16,7 +16,7 @@ jobs:
           failCondition: error
 
   gersemi:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     if: false
     steps:
       - uses: actions/checkout@v4

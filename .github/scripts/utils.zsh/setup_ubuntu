@@ -41,10 +41,31 @@ if (( ! (${skips[(Ie)all]} + ${skips[(Ie)deps]}) )) {
   sudo apt-get install ${apt_args} \
     build-essential \
     libgles2-mesa-dev \
-    libsimde-dev \
-    libobs-dev
+    libsimde-dev
 
-  sudo apt-get install ${apt_args} obs-studio
+  local -r obs_required=$(jq -r '.dependencies["obs-studio"].version' ${buildspec_file})
+  local -r obs_major=${obs_required%%.*}
+  local -r ubuntu_codename=$(lsb_release -cs)
+  local -r ppa_url="https://ppa.launchpadcontent.net/obsproject/obs-studio/ubuntu"
+  local obs_deb=''
+
+  local obs_entry
+  obs_entry=$(curl -fsSL "${ppa_url}/dists/${ubuntu_codename}/main/binary-amd64/Packages.gz" 2>/dev/null | gunzip 2>/dev/null | awk -v RS='' '/^Package: obs-studio\n/ { print; exit }')
+  if [[ -n ${obs_entry} ]] {
+    local obs_ppa_version=$(print -r -- "${obs_entry}" | awk '/^Version:/{print $2}')
+    local obs_filename=$(print -r -- "${obs_entry}" | awk '/^Filename:/{print $2}')
+    if (( ${obs_ppa_version%%.*} >= obs_major )) {
+      obs_deb="/tmp/obs-studio-${obs_ppa_version}.deb"
+      log_info "Installing OBS ${obs_ppa_version} from the PPA"
+      curl -fsSL -o "${obs_deb}" "${ppa_url}/${obs_filename}"
+    }
+  }
+
+  if [[ -n ${obs_deb} ]] {
+    sudo apt-get install ${apt_args} "${obs_deb}"
+  } else {
+    sudo apt-get install ${apt_args} obs-studio
+  }
 
   local -a _qt_packages=()
 
