@@ -112,7 +112,7 @@
 #define FEATURE_EXPRESSION_SINGLE 0
 #define FEATURE_EXPRESSION_VECTOR 1
 #define FEATURE_EXPRESSION_ADD 2
-#define FEATURE_EXPRESSION_SUBSTRACT 3
+#define FEATURE_EXPRESSION_SUBTRACT 3
 #define FEATURE_EXPRESSION_DISTANCE 4
 #define FEATURE_EXPRESSION_AVG 5
 
@@ -426,7 +426,7 @@ static bool nv_move_action_get_float(struct nvidia_move_info *filter, struct nvi
 				b *= action->factor2;
 				if (action->feature_property == FEATURE_EXPRESSION_ADD) {
 					value = a + b;
-				} else if (action->feature_property == FEATURE_EXPRESSION_SUBSTRACT) {
+				} else if (action->feature_property == FEATURE_EXPRESSION_SUBTRACT) {
 					value = a - b;
 				} else if (action->feature_property == FEATURE_EXPRESSION_DISTANCE) {
 					value = fabsf(a - b);
@@ -1351,7 +1351,7 @@ static void nv_move_prop_number_floats(uint32_t number, long long action_number,
 	obs_property_list_item_disable(expression, FEATURE_EXPRESSION_SINGLE, number != 1);
 	obs_property_list_item_disable(expression, FEATURE_EXPRESSION_VECTOR, number != 2);
 	obs_property_list_item_disable(expression, FEATURE_EXPRESSION_ADD, number != 1);
-	obs_property_list_item_disable(expression, FEATURE_EXPRESSION_SUBSTRACT, number != 1);
+	obs_property_list_item_disable(expression, FEATURE_EXPRESSION_SUBTRACT, number != 1);
 	obs_property_list_item_disable(expression, FEATURE_EXPRESSION_DISTANCE, number != 1);
 	obs_property_list_item_disable(expression, FEATURE_EXPRESSION_AVG, number != 1);
 
@@ -2209,7 +2209,7 @@ static obs_properties_t *nv_move_properties(void *data)
 		obs_property_list_add_int(p, obs_module_text("Single"), FEATURE_EXPRESSION_SINGLE);
 		obs_property_list_add_int(p, obs_module_text("Vector"), FEATURE_EXPRESSION_VECTOR);
 		obs_property_list_add_int(p, obs_module_text("Add"), FEATURE_EXPRESSION_ADD);
-		obs_property_list_add_int(p, obs_module_text("Substract"), FEATURE_EXPRESSION_SUBSTRACT);
+		obs_property_list_add_int(p, obs_module_text("Subtract"), FEATURE_EXPRESSION_SUBTRACT);
 		obs_property_list_add_int(p, obs_module_text("Distance"), FEATURE_EXPRESSION_DISTANCE);
 		obs_property_list_add_int(p, obs_module_text("Average"), FEATURE_EXPRESSION_AVG);
 
