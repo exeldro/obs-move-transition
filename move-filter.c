@@ -313,7 +313,7 @@ void move_filter_update(struct move_filter *move_filter, obs_data_t *settings)
 		if (move_filter->move_hold_hotkey == OBS_INVALID_HOTKEY_ID) {
 			struct dstr hotkey_name = {0};
 			dstr_init_copy(&hotkey_name, move_filter->filter_name);
-			dstr_cat(&hotkey_name, "_hold");
+			dstr_cat(&hotkey_name, " Hold");
 			struct dstr hotkey_description = {0};
 			dstr_init_copy(&hotkey_description, move_filter->filter_name);
 			dstr_cat(&hotkey_description, " ");
@@ -572,11 +572,15 @@ bool move_filter_tick(struct move_filter *move_filter, float seconds, float *tp)
 		if (parent && move_filter->move_hold_hotkey == OBS_INVALID_HOTKEY_ID) {
 			struct dstr hotkey_name = {0};
 			dstr_init_copy(&hotkey_name, move_filter->filter_name);
-			dstr_cat(&hotkey_name, " ");
-			dstr_cat(&hotkey_name, obs_module_text("Hold"));
-			move_filter->move_hold_hotkey = obs_hotkey_register_source(parent, hotkey_name.array, hotkey_name.array,
+			dstr_cat(&hotkey_name, " Hold");
+			struct dstr hotkey_description = {0};
+			dstr_init_copy(&hotkey_description, move_filter->filter_name);
+			dstr_cat(&hotkey_description, " ");
+			dstr_cat(&hotkey_description, obs_module_text("Hold"));
+			move_filter->move_hold_hotkey = obs_hotkey_register_source(parent, hotkey_name.array, hotkey_description.array,
 										   move_filter_hold_hotkey, move_filter);
 			dstr_free(&hotkey_name);
+			dstr_free(&hotkey_description);
 		}
 	}
 
