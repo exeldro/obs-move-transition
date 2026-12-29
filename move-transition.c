@@ -553,8 +553,8 @@ void calc_edge_position(struct vec2 *pos, long long position, uint32_t canvas_wi
 	float cy_rot = fabsf((float)cy);
 	if (rot != 0.0f) {
 		float rad = rot * (float)M_PI / 180.0f;
-		float cos_rot = cosf(rad);
-		float sin_rot = sinf(rad);
+		float cos_rot = fabsf(cosf(rad));
+		float sin_rot = fabsf(sinf(rad));
 		cx_rot = fabsf((float)cx * cos_rot) + fabsf((float)cy * sin_rot);
 		cy_rot = fabsf((float)cx * sin_rot) + fabsf((float)cy * cos_rot);
 		float ax = (alignment_diff_x * cos_rot) + (alignment_diff_y * sin_rot);
@@ -569,8 +569,8 @@ void calc_edge_position(struct vec2 *pos, long long position, uint32_t canvas_wi
 		cy2 *= zoom;
 	}
 	if (position - POS_EDGE == 0) {
-		pos->x += alignment_diff_x;
-		pos->y += alignment_diff_y;
+		pos->x -= alignment_diff_x;
+		pos->y -= alignment_diff_y;
 		// pos is center of object
 		float diff_x = pos->x - ((float)canvas_width / 2.0f);
 		float diff_y = pos->y - ((float)canvas_height / 2.0f);
@@ -605,8 +605,8 @@ void calc_edge_position(struct vec2 *pos, long long position, uint32_t canvas_wi
 				vec2_set(pos, ((float)canvas_width / 2.0f) + move_x, (float)canvas_height + cy2);
 			}
 		}
-		pos->x -= alignment_diff_x;
-		pos->y -= alignment_diff_y;
+		pos->x += alignment_diff_x;
+		pos->y += alignment_diff_y;
 		return;
 	}
 	if (zoom != 1.0f) {
@@ -938,10 +938,6 @@ void move_get_draw_transform(const obs_sceneitem_t *item, bool flip_horizontal, 
 	struct vec2 origin;
 	struct vec2 scale;
 	obs_sceneitem_get_scale(item, &scale);
-	struct vec2 scale2;
-	obs_sceneitem_get_scale(item, &scale2);
-
-	//vec2_zero(&base_origin);
 	vec2_zero(&origin);
 
 	struct obs_sceneitem_crop crop;
@@ -959,8 +955,8 @@ void move_get_draw_transform(const obs_sceneitem_t *item, bool flip_horizontal, 
 		calculate_bounds_item(item, &origin, &scale, &cx, &cy, &width_diff, &height_diff, bounds_crop, bt);
 
 	} else {
-		cx = (uint32_t)((float)cx * fabs(scale.x));
-		cy = (uint32_t)((float)cy * fabs(scale.y));
+		cx = (uint32_t)((float)cx * scale.x);
+		cy = (uint32_t)((float)cy * scale.y);
 	}
 	uint32_t align = obs_sceneitem_get_alignment(item);
 
@@ -1517,7 +1513,7 @@ bool render2_item(struct move_info *move, struct move_item *item)
 		}
 	}
 	if (item->item_a && item->item_b &&
-	    (fabs((double)rd) <= 90.0 || item->scene_flip_horizontal || item->scene_flip_vertical ||
+	    (fabsf(rd) <= 90.0f || item->scene_flip_horizontal || item->scene_flip_vertical ||
 	     (bt_a == OBS_BOUNDS_NONE && bt_b != OBS_BOUNDS_NONE) || (bt_a != OBS_BOUNDS_NONE && bt_b == OBS_BOUNDS_NONE))) {
 		draw_transform.x.x = (1.0f - t) * item->transform_a.x.x + t * item->transform_b.x.x;
 		draw_transform.x.y = (1.0f - t) * item->transform_a.x.y + t * item->transform_b.x.y;
